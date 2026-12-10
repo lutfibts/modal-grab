@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -42,3 +45,12 @@ jobs:
           name: modal-grab-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+      - name: Terbitkan Release (link unduhan APK)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk modal-grab.apk
+          gh release create "build-${{ github.run_number }}" modal-grab.apk \
+            --title "Modal Grab build ${{ github.run_number }}" \
+            --notes "APK debug, commit ${{ github.sha }}" --latest
