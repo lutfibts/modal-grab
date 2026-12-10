@@ -1,0 +1,44 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Pasang dependensi
+        run: npm ci
+
+      - name: Buat proyek Android
+        run: npx cap add android
+
+      - name: Ikon, tanda tangan, nomor versi
+        run: bash scripts/prepare-android.sh
+
+      - name: Sinkronkan web ke Android
+        run: npx cap sync android
+
+      - name: Build APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: modal-grab-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

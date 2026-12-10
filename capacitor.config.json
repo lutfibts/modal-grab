@@ -1,0 +1,7 @@
+{
+  "appId": "com.lutfi.modalgrab",
+  "appName": "Modal Grab",
+  "webDir": "www",
+  "backgroundColor": "#113251",
+  "android": { "allowMixedContent": false }
+}
